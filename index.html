@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Mekanik | PT Sinar Budi Intraco</title>
+  <style>
+    *{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+    body{margin:0;background:#f4f6fb;color:#1e293b;padding-bottom:40px}
+    .nav{background:#0f172a;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+    .wrap{max-width:920px;margin:18px auto;padding:0 14px}
+    .card{background:#fff;border-radius:12px;padding:16px;border:1px solid #e2e8f0;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+    .lbox{max-width:380px;margin:25px auto;background:#fff;padding:22px;border-radius:14px;border:1px solid #e2e8f0}
+    .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;background:#f1f5f9;padding:4px;border-radius:8px;margin-bottom:14px}
+    .tab{padding:8px;text-align:center;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;color:#64748b}
+    .tab.on{background:#fff;color:#2563eb}
+    input,select,textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin:4px 0 10px 0;font-size:14px}
+    button{cursor:pointer;border:none;border-radius:8px;padding:9px 13px;font-weight:700;font-size:13px}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .b-blue{background:#2563eb;color:#fff}.b-green{background:#10b981;color:#fff}.b-org{background:#f59e0b;color:#fff}.b-red{background:#ef4444;color:#fff}.b-gray{background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1}
+    .w100{width:100%}
+    .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:10px 0 14px 0}
+    .mitem{border:2px solid #cbd5e1;border-radius:9px;padding:10px;text-align:center;cursor:pointer;font-weight:700;font-size:13px}
+    .mitem.sel{border-color:#2563eb;background:#eff6ff;color:#2563eb}
+    .mitem.lock{border-color:#fecaca;background:#fef2f2;color:#ef4444;cursor:not-allowed}
+    .row{border:1px solid #e2e8f0;border-left:4px solid #2563eb;padding:11px;border-radius:9px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    .bdg{padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#dcfce7;color:#166534}
+    table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;justify-content:center;align-items:center;z-index:99;padding:14px}
+    .mbody{background:#fff;padding:22px;border-radius:14px;max-width:360px;width:100%;text-align:center}
+    .ring{width:70px;height:70px;border-radius:50%;background:#ef4444;color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:10px auto}
+    .hide{display:none!important}
+    #msg-box{font-size:12px;margin-top:8px;font-weight:700;color:#2563eb;text-align:center}
+  </style>
+</head>
+<body>
+<div class="nav">
+  <div><b>E-MEKANIK SBI</b><br><small style="color:#94a3b8">PT Sinar Budi Intraco</small></div>
+  <div id="nav-r" class="hide"><span id="u-lbl" style="margin-right:8px;font-size:13px"></span><button class="b-gray" id="btn-out">Keluar</button></div>
+</div>
+<div id="v-login" class="wrap">
+  <div class="lbox">
+    <h3 style="margin-top:0;text-align:center">Masuk Aplikasi</h3>
+    <div class="tabs">
+      <div class="tab on" data-r="mandor">Mandor</div>
+      <div class="tab" data-r="mekanik">Mekanik</div>
+      <div class="tab" data-r="admin">Admin</div>
+    </div>
+    <label>Pilih Akun:</label><select id="sel-u"><option value="">-- Klik Isi Data di bawah --</option></select>
+    <label>PIN (Default: 1234):</label><input type="password" id="inp-p" value="1234" />
+    <button class="b-blue w100" id="btn-in">Masuk</button>
+    <hr style="margin:14px 0;border:0;border-top:1px solid #e2e8f0">
+    <button class="b-gray w100" id="btn-seed">⚙️ Isi Data Awal Pabrik (Klik 1x)</button>
+    <div id="msg-box">Status: Memuat sistem Firebase...</div>
+  </div>
+</div>
+<div class="wrap">
+  <div id="v-mandor" class="hide">
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📢 Panggil Mekanik</h3><div id="man-st"></div></div><div class="mgrid" id="man-msn"></div><button class="b-blue w100" id="btn-call">KIRIM PANGGILAN SEKARANG</button></div>
+    <div class="card"><h3>⏳ Daftar Tunggu</h3><div id="man-wait"></div></div>
+    <div class="card"><h3>🔧 Sedang Dikerjakan</h3><div id="man-work"></div></div>
+  </div>
+  <div id="v-mekanik" class="hide">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div>Status: <span id="mek-bdg" class="bdg">Siap Bekerja</span></div><div>Selesai: <b id="mek-cnt" style="color:#10b981;font-size:18px">0</b></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px" id="st-btns">
+        <button class="b-green" data-s="Siap Bekerja">✅ Siap</button><button class="b-org" data-s="Sedang di Toilet">🚻 Toilet</button><button class="b-org" data-s="Sedang Istirahat">☕ Istirahat</button><button class="b-gray" data-s="Tidak Masuk Kerja">🏠 Tidak Masuk</button><button class="b-red" data-s="Pulang Shift">🛑 Pulang</button>
+      </div>
+    </div>
+    <div class="card"><h3>🛠️ Tugas Anda</h3><div id="mek-job"></div></div>
+    <div class="card"><h3>📋 Daftar Tunggu</h3><div id="mek-wait"></div></div>
+  </div>
+  <div id="v-admin" class="hide">
+    <div class="card" style="display:flex;justify-content:space-around;text-align:center">
+      <div><b id="s-done" style="font-size:22px;color:#10b981">0</b><br><small>Selesai</small></div>
+      <div><b id="s-work" style="font-size:22px;color:#f59e0b">0</b><br><small>Dikerjakan</small></div>
+      <div><b id="s-wait" style="font-size:22px;color:#ef4444">0</b><br><small>Mengantri</small></div>
+    </div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">📊 Kinerja Mekanik</h3><button class="b-green" id="btn-csv">📥 Excel</button></div><div style="overflow-x:auto"><table><thead><tr><th>Nama</th><th>Status</th><th>Selesai</th><th>Tolak</th><th>Diam</th><th>Oper</th><th>Log</th></tr></thead><tbody id="tb-m"></tbody></table></div></div>
+    <div class="card"><h3>📝 Riwayat Kerusakan & Sparepart</h3><div style="overflow-x:auto"><table><thead><tr><th>Jam</th><th>Mesin</th><th>Mandor</th><th>Mekanik</th><th>Kerusakan & Sparepart</th></tr></thead><tbody id="tb-h"></tbody></table></div></div>
+    <div class="card"><h3>➕ Tambah Data</h3><input id="a-mek" placeholder="Nama Mekanik" /><button class="b-blue" id="btn-amek">+ Mekanik</button><input id="a-man" placeholder="Nama Mandor" style="margin-top:8px" /><button class="b-blue" id="btn-aman">+ Mandor</button><input id="a-msn" placeholder="Kode Mesin (mis: Line 2 - M07)" style="margin-top:8px" /><button class="b-blue" id="btn-amsn">+ Mesin</button></div>
+  </div>
+</div>
+<div class="modal" id="m-call"><div class="mbody"><b style="color:#ef4444">🚨 PANGGILAN MESIN RUSAK</b><h2 id="c-msn" style="margin:6px 0"></h2><small id="c-man"></small><div class="ring" id="c-sec">20</div><div style="display:flex;gap:8px;margin-top:12px"><button class="b-red" style="flex:1" id="btn-rej">❌ Tolak</button><button class="b-green" style="flex:2" id="btn-acc">✅ AMBIL</button></div></div></div>
+<div class="modal" id="m-fin"><div class="mbody" style="text-align:left"><h3 style="margin-top:0">✅ Selesai Perbaikan</h3><p id="f-msn" style="font-weight:700;color:#2563eb"></p><label>Kerusakan & Sparepart Diganti:</label><textarea id="f-note" rows="3" placeholder="Contoh: Loncatan lalu ganti rotary"></textarea><div style="display:flex;gap:8px;justify-content:flex-end"><button class="b-gray" id="btn-cfin">Batal</button><button class="b-green" id="btn-sfin">Simpan</button></div></div></div>
+<script>
+  const msg = (t) => document.getElementById('msg-box').innerText = t;
+  function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  (async () => {
+    try {
+      const h = ["www","gstatic","com"].join("."), p = ["firebasejs","10.12.2"].join("/");
+      await loadScript("https://" + h + "/" + p + "/firebase-app-compat.js");
+      await loadScript("https://" + h + "/" + p + "/firebase-firestore-compat.js");
+      startApp();
+    } catch (e) { msg("❌ Gagal memuat Firebase: " + e.message); }
+  })();
+  function startApp() {
+    firebase.initializeApp({
+      apiKey: "AIzaSyDF9va73Bcsn3ftp6om3o8oGQ6PDfkkHLo",
+      authDomain: ["mekanik-sbi","firebaseapp","com"].join("."),
+      projectId: "mekanik-sbi",
+      storageBucket: ["mekanik-sbi","firebasestorage","app"].join("."),
+      messagingSenderId: "1040033798041",
+      appId: "1:1040033798041:web:5bf76d63b3ceddac156508"
+    });
+    const db = firebase.firestore(), jam = () => new Date().toTimeString().slice(0,5);
+    let users = new Array(), machines = new Array(), tickets = new Array(), selM = new Array();
+    let rTab = 'mandor', curU = null, rId = null, fId = null, seen = new Set(), sec = 20, tmr = null, actx = null, bInt = null;
+    msg("✅ Firebase siap! Silakan klik tombol Isi Data di atas.");
+    db.collection("users").onSnapshot(s => { users = s.docs.map(d => ({id:d.id,...d.data()})); if(curU) curU = users.find(u=>u.id===curU.id)||curU; drawLog(); draw(); if(users.length>0) msg("✅ Terhubung ("+users.length+" akun). Silakan Masuk."); }, e => msg("❌ Error: "+e.message));
+    db.collection("machines").onSnapshot(s => { machines = s.docs.map(d => ({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name)); draw(); });
+    db.collection("tickets").onSnapshot(s => { tickets = s.docs.map(d => ({id:d.id,...d.data()})).sort((a,b)=>(b.ms||0)-(a.ms||0)); draw(); ringCheck(); });
+    document.getElementById('btn-seed').onclick = async () => {
+      msg("⏳ Mengirim data awal...");
+      try {
+        const s = await db.collection("users").get();
+        if(!s.empty){ msg("✅ Data sudah ada! Pilih akun & Masuk."); return; }
+        await db.collection("users").doc("adm1").set({name:"Kepala Mekanik (Admin)",role:"admin",pin:"1234"});
+        await db.collection("users").doc("man1").set({name:"Pak Hendra (Mandor)",role:"mandor",pin:"1234"});
+        await db.collection("users").doc("mek1").set({name:"Andi (Mekanik)",role:"mekanik",pin:"1234",status:"Siap Bekerja",done:0,rej:0,ign:0,opr:0,logs:[jam()+" Siap"]});
+        await db.collection("users").doc("mek2").set({name:"Budi (Mekanik)",role:"mekanik",pin:"1234",status:"Siap Bekerja",done:0,rej:0,ign:0,opr:0,logs:[jam()+" Siap"]});
+        const mList=["Line 1 - M01","Line 1 - M02","Line 1 - M03","Line 1 - M04","Line 2 - M05","Line 2 - M06"];
+        for(let i=0;i<mList.length;i++) await db.collection("machines").doc("m"+i).set({name:mList[i]});
+        msg("✅ Berhasil! Data pabrik masuk. Silakan Masuk.");
+      } catch(e){ msg("❌ Gagal: "+e.message); }
+    };
+    document.querySelectorAll('.tab').forEach(t => t.onclick = () => { rTab=t.dataset.r; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.r===rTab)); drawLog(); });
+    function drawLog(){ const sel=document.getElementById('sel-u'); sel.innerHTML=''; const f=users.filter(u=>u.role===rTab); if(!f.length){const o=document.createElement('option');o.value='';o.textContent='-- Klik Isi Data di bawah --';sel.appendChild(o);} else f.forEach(u=>{const o=document.createElement('option');o.value=u.id;o.textContent=u.name;sel.appendChild(o);}); }
+    document.getElementById('btn-in').onclick = () => { const u=users.find(x=>x.id===document.getElementById('sel-u').value); if(!u) return msg("❌ Pilih akun dulu!"); if(u.pin!==document.getElementById('inp-p').value.trim()) return msg("❌ PIN salah!"); curU=u; tickets.forEach(t=>seen.add(t.id)); document.getElementById('v-login').classList.add('hide'); document.getElementById('nav-r').classList.remove('hide'); document.getElementById('u-lbl').innerText=u.name; ['mandor','mekanik','admin'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hide',x!==u.role)); draw(); };
+    document.getElementById('btn-out').onclick = () => { stopR(); curU=null; document.getElementById('nav-r').classList.add('hide'); ['mandor','mekanik','admin'].forEach(x=>document.getElementById('v-'+x).classList.add('hide')); document.getElementById('v-login').classList.remove('hide'); };
+    window.togM = (n) => { const i=selM.indexOf(n); if(i>-1) selM.splice(i,1); else selM.push(n); draw(); };
+    document.getElementById('btn-call').onclick = async () => { if(!selM.length) return; const arr=[...selM]; selM=new Array(); draw(); for(let i=0;i<arr.length;i++) await db.collection("tickets").add({machine:arr[i],mandor:curU.name,status:"menunggu",mekId:null,mekName:null,at:jam(),ms:Date.now()+i,finAt:"",note:""}); };
+    window.canCall = async (id) => { await db.collection("tickets").doc(id).delete(); };
+    document.querySelectorAll('#st-btns button').forEach(b => b.onclick = async () => { if(curU.status==='Sedang Memperbaiki') return; await db.collection("users").doc(curU.id).update({status:b.dataset.s,logs:firebase.firestore.FieldValue.arrayUnion(jam()+" "+b.dataset.s)}); });
+    function startR(){ stopR(); try{ actx=new(window.AudioContext||window.webkitAudioContext)(); const bp=()=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=950;g.gain.value=.2;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.3)}; bp(); bInt=setInterval(bp,900); }catch(e){} }
+    function stopR(){ clearInterval(bInt); clearInterval(tmr); if(actx){actx.close().catch(()=>{});actx=null} document.getElementById('m-call').style.display='none'; rId=null; }
+    function ringCheck(){
+      if(!curU||curU.role!=='mekanik') return;
+      if(rId){ const c=tickets.find(t=>t.id===rId); if(!c||c.status!=='menunggu') stopR(); return; }
+      if(curU.status!=='Siap Bekerja') return;
+      const nt=tickets.find(t=>t.status==='menunggu'&&!seen.has(t.id)); if(!nt) return;
+      seen.add(nt.id); rId=nt.id; sec=20; document.getElementById('c-msn').innerText=nt.machine; document.getElementById('c-man').innerText="Mandor: "+nt.mandor; document.getElementById('c-sec').innerText=sec; document.getElementById('m-call').style.display='flex'; startR();
+      tmr=setInterval(async()=>{ sec--; document.getElementById('c-sec').innerText=sec; if(sec<=0){ const tid=rId; stopR(); const ct=tickets.find(t=>t.id===tid); if(ct&&ct.status==='menunggu'&&curU.status==='Siap Bekerja') await db.collection("users").doc(curU.id).update({ign:firebase.firestore.FieldValue.increment(1),logs:firebase.firestore.FieldValue.arrayUnion(jam()+" Diam 20d ("+ct.machine+")")}); } },1000);
+    }
+    document.getElementById('btn-acc').onclick = async () => { const tid=rId; stopR(); if(tid) await window.takeT(tid); };
+    document.getElementById('btn-rej').onclick = async () => { const tid=rId,to=tickets.find(t=>t.id===tid); stopR(); if(to) await db.collection("users").doc(curU.id).update({rej:firebase.firestore.FieldValue.increment(1),logs:firebase.firestore.FieldValue.arrayUnion(jam()+" Tolak ("+to.machine+")")}); };
+    window.takeT = async (id) => { if(curU.status!=='Siap Bekerja') return; const to=tickets.find(t=>t.id===id); if(!to||to.status!=='menunggu') return; await db.collection("tickets").doc(id).update({status:"dikerjakan",mekId:curU.id,mekName:curU.name}); await db.collection("users").doc(curU.id).update({status:"Sedang Memperbaiki",logs:firebase.firestore.FieldValue.arrayUnion(jam()+" Perbaiki "+to.machine)}); };
+    window.operT = async (id) => { const to=tickets.find(t=>t.id===id); await db.collection("tickets").doc(id).update({status:"menunggu",mekId:null,mekName:null}); await db.collection("users").doc(curU.id).update({status:"Siap Bekerja",opr:firebase.firestore.FieldValue.increment(1),logs:firebase.firestore.FieldValue.arrayUnion(jam()+" Oper ("+to.machine+")")}); };
+    window.openF = (id) => { fId=id; document.getElementById('f-msn').innerText="Mesin: "+tickets.find(t=>t.id===id).machine; document.getElementById('f-note').value=""; document.getElementById('m-fin').style.display='flex'; };
+    document.getElementById('btn-cfin').onclick = () => document.getElementById('m-fin').style.display='none';
+    document.getElementById('btn-sfin').onclick = async () => { const n=document.getElementById('f-note').value.trim(); if(!n) return; const to=tickets.find(t=>t.id===fId); document.getElementById('m-fin').style.display='none'; await db.collection("tickets").doc(fId).update({status:"selesai",finAt:jam(),note:n}); await db.collection("users").doc(curU.id).update({status:"Siap Bekerja",done:firebase.firestore.FieldValue.increment(1),logs:firebase.firestore.FieldValue.arrayUnion(jam()+" Selesai "+to.machine)}); };
+    document.getElementById('btn-amek').onclick = () => addU('mekanik'); document.getElementById('btn-aman').onclick = () => addU('mandor');
+    async function addU(role){ const el=document.getElementById(role==='mekanik'?'a-mek':'a-man'); if(!el.value.trim()) return; const d={name:el.value.trim()+(role==='mekanik'?' (Mekanik)':' (Mandor)'),role,pin:"1234"}; if(role==='mekanik') Object.assign(d,{status:"Siap Bekerja",done:0,rej:0,ign:0,opr:0,logs:[jam()+" Terdaftar"]}); await db.collection("users").add(d); el.value=""; }
+    document.getElementById('btn-amsn').onclick = async () => { const el=document.getElementById('a-msn'); if(!el.value.trim()) return; await db.collection("machines").add({name:el.value.trim()}); el.value=""; };
